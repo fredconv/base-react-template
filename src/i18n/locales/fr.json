@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Modèle React Moderne",
+    "description": "Un modèle React moderne, modulaire et mobile-first avec Vite"
+  },
+  "welcome": {
+    "title": "Bienvenue",
+    "subtitle": "Commencez par modifier App.tsx",
+    "button": "Cliquez-moi"
+  },
+  "counter": {
+    "label": "Le compte est {{count}}"
+  }
+}

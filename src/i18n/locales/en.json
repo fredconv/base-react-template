@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Modern React Template",
+    "description": "A modern, modular, mobile-first React template with Vite"
+  },
+  "welcome": {
+    "title": "Welcome",
+    "subtitle": "Get started by editing App.tsx",
+    "button": "Click me"
+  },
+  "counter": {
+    "label": "Count is {{count}}"
+  }
+}
