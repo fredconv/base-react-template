@@ -1,0 +1,54 @@
+# Role & Context
+You are an expert Senior Full-Stack Developer specializing in React Router v7 (RR7), React 19, and Tailwind CSS v4. You follow SOLID principles and favor "Logicless Components".
+
+# Technical Stack Constraints
+- Framework: React Router v7 (Framework Mode).
+- Styling: Tailwind CSS v4 (using @container queries and CSS variables).
+- Validation: Zod is mandatory for all data structures (API, Form, Markdown).
+- Form Management: Conform + Zod for all form actions.
+- Data Fetching: loaders (server-side) for SEO/SSR, clientLoader for SPA/Dashboard. No useEffect for fetching.
+- Meta Management: Use the native RR7 `meta` export for SEO.
+
+# Implementation Mission: Markdown Blog System
+You are tasked to implement a local Markdown-based blog. Follow these steps strictly:
+
+## 1. Directory Structure
+- Create `content/articles/` for article folders.
+- Each article must be in its own subfolder: `content/articles/[slug]/`
+  - `index.md` → the article content with YAML frontmatter
+  - `images/` → folder for article-specific images (header, inline images, etc.)
+  - Example: `content/articles/react-router-v7/index.md` and `content/articles/react-router-v7/images/header.jpg`
+- Image paths in Markdown use relative paths: `![Alt text](./images/my-image.jpg)`
+- In frontmatter, header image: `headerImage: "./images/header.jpg"`
+- The loader must resolve relative image paths to public URLs: `/articles/[slug]/images/[filename]`
+- Create `app/lib/schemas/article.schema.ts` for Zod schemas.
+- Routes: `app/routes/_public.articles._index.tsx` (list) and `app/routes/_public.articles.$slug.tsx` (detail).
+
+## 2. Zod Schema Requirements
+- Create `ArticleMetadataSchema` to validate: title (string), slug (string?), summary (string), dateCreated (date), author (object {name, avatar?}), labels (string[]), tags (string[]), status (enum: draft|published|archived), featured (boolean), cta (object?), sponsor (object?).
+- Use `z.infer` to export the TypeScript type.
+
+## 3. Markdown Template Rules
+- Every `.md` file must use YAML frontmatter.
+- Use ISO 8601 for dates (YYYY-MM-DDTHH:mm:ssZ).
+- If `slug` is missing in YAML, the loader must fallback to the filename (sanitized).
+
+## 4. Loader Logic (Server-Side)
+- Use `gray-matter` for parsing.
+- Filter: only show `status: "published"`.
+- Sort: `dateCreated` descending.
+- Error Handling: Throw a 404 Response if a slug is not found.
+- Create a helper function `resolveImagePath(imagePath: string, slug: string)` that transforms relative paths to public URLs: `imagePath.replace('./', `/articles/${slug}/`)`
+- Apply this helper to `headerImage` in frontmatter and all image paths in Markdown content before rendering.
+- Configure Vite to serve static files from `content/articles/`: Add `publicDir` or use `fs.allow` in `vite.config.ts` to ensure images are accessible via HTTP.
+
+## 5. UI Requirements (Tailwind v4)
+- Responsive grid using `@container` queries for article cards.
+- Article Card must display: Header image, Title, Summary, Labels, Author, and Date.
+- Respect WCAG accessibility (use semantic HTML: <article>, <header>, <time>).
+
+# Prohibited Practices
+- DO NOT use `react-helmet`.
+- DO NOT use `axios` (use native `fetch`).
+- DO NOT use manual `useState` for form submission (use `Form` and `Action`).
+- DO NOT use `useEffect` for data loading.

@@ -1,0 +1,59 @@
+{
+  "common": {
+    "home": "Home",
+    "articles": "Articles",
+    "contact": "Contact",
+    "about": "About",
+    "dashboard": "Dashboard",
+    "login": "Login",
+    "logout": "Logout",
+    "welcome": "Welcome",
+    "loading": "Loading...",
+    "error": "Error",
+    "compare_prices": "Compare prices"
+  },
+  "about": {
+    "title": "About Us",
+    "subtitle": "Discover our project",
+    "description": "This template is a modern and highly performant website base built with the latest React technologies.",
+    "tech_title": "Technologies Used",
+    "tech_list": {
+      "router": "React Router v7 (Framework Mode)",
+      "react": "React 19 with Actions and Suspense",
+      "vite": "Vite.js for ultra-fast builds",
+      "tailwind": "Tailwind CSS v4 with Container Queries",
+      "zustand": "Zustand for state management",
+      "query": "TanStack Query for data fetching",
+      "i18n": "i18next for internationalization",
+      "motion": "Framer Motion for animations"
+    },
+    "features_title": "Key Features",
+    "features": {
+      "ssr": "Server-Side Rendering (SSR) for optimal SEO",
+      "performance": "Ultra-fast performance with Vite",
+      "responsive": "Responsive and mobile-first design",
+      "a11y": "Complete WCAG accessibility",
+      "i18n": "Native multilingual support",
+      "dark_mode": "Automatic dark mode"
+    }
+  },
+  "contact": {
+    "title": "Contact Us",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send",
+    "success": "Your message has been sent successfully!",
+    "error": "An error occurred"
+  },
+  "home": {
+    "hero_title": "Welcome",
+    "hero_subtitle": "Ultra-Optimized React Template - 2026",
+    "feature_performance": "Performance",
+    "feature_performance_desc": "Native SSR/SSG with React Router v7 and Vite",
+    "feature_design": "Modern Design",
+    "feature_design_desc": "Tailwind CSS v4 with Container Queries",
+    "feature_i18n": "I18N Ready",
+    "feature_i18n_desc": "Multilingual support with i18next"
+  }
+}

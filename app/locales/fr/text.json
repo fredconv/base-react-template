@@ -1,0 +1,59 @@
+{
+  "common": {
+    "home": "Accueil",
+    "articles": "Articles",
+    "contact": "Contact",
+    "about": "À propos",
+    "dashboard": "Tableau de bord",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "welcome": "Bienvenue",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "compare_prices": "Comparer les prix"
+  },
+  "about": {
+    "title": "À propos de nous",
+    "subtitle": "Découvrez notre projet",
+    "description": "Ce template est une base de site web moderne et hautement performante construite avec les dernières technologies React.",
+    "tech_title": "Technologies utilisées",
+    "tech_list": {
+      "router": "React Router v7 (Mode Framework)",
+      "react": "React 19 avec Actions et Suspense",
+      "vite": "Vite.js pour un build ultra-rapide",
+      "tailwind": "Tailwind CSS v4 avec Container Queries",
+      "zustand": "Zustand pour la gestion d'état",
+      "query": "TanStack Query pour le data fetching",
+      "i18n": "i18next pour l'internationalisation",
+      "motion": "Framer Motion pour les animations"
+    },
+    "features_title": "Fonctionnalités principales",
+    "features": {
+      "ssr": "Rendu côté serveur (SSR) pour un SEO optimal",
+      "performance": "Performances ultra-rapides avec Vite",
+      "responsive": "Design responsive et mobile-first",
+      "a11y": "Accessibilité WCAG complète",
+      "i18n": "Support multilingue natif",
+      "dark_mode": "Mode sombre automatique"
+    }
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "name": "Nom",
+    "email": "Email",
+    "message": "Message",
+    "send": "Envoyer",
+    "success": "Votre message a été envoyé avec succès !",
+    "error": "Une erreur est survenue"
+  },
+  "home": {
+    "hero_title": "Bienvenue",
+    "hero_subtitle": "Template React Ultra-Optimisé - 2026",
+    "feature_performance": "Performance",
+    "feature_performance_desc": "SSR/SSG natif avec React Router v7 et Vite",
+    "feature_design": "Modern Design",
+    "feature_design_desc": "Tailwind CSS v4 avec Container Queries",
+    "feature_i18n": "I18N Ready",
+    "feature_i18n_desc": "Support multilingue avec i18next"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Configuration des articles du blog",
+  "description": "Configuration centralisée pour le système d'articles",
+  "labels": [
+    "Animations",
+    "Build Tools",
+    "CSSSS",
+    "Data Fetching",
+    "Framer Motion",
+    "Internationalisation",
+    "JavaScript",
+    "Next.js",
+    "React",
+    "React Router",
+    "State Management",
+    "Tailwind",
+    "TanStack Query",
+    "TypeScript",
+    "Validation",
+    "Vite",
+    "Zod",
+    "Zustand",
+    "i18next"
+  ],
+  "pagination": {
+    "articlesPerPage": 6
+  },
+  "features": {
+    "enableComments": false,
+    "enableReactions": false,
+    "enableNewsletter": false
+  },
+  "seo": {
+    "defaultImage": "/images/blog-default.jpg",
+    "siteName": "Base React Template Blog"
+  }
+}

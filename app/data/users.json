@@ -1,0 +1,24 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "fredconv",
+      "email": "fredconv@example.com",
+      "password": "admin123",
+      "role": "admin",
+      "firstName": "Fred",
+      "lastName": "Conway",
+      "avatar": "https://i.pravatar.cc/150?img=33"
+    },
+    {
+      "id": "2",
+      "username": "client",
+      "email": "client@example.com",
+      "password": "client123",
+      "role": "user",
+      "firstName": "Client",
+      "lastName": "Test",
+      "avatar": "https://i.pravatar.cc/150?img=44"
+    }
+  ]
+}

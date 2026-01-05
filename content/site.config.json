@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Configuration du site",
+  "description": "Métadonnées et configuration générale du site",
+  "meta": {
+    "title": "Base React Template",
+    "description": "Un template React moderne avec React Router v7, Tailwind CSS v4 et i18next",
+    "favicon": "/favicon.ico"
+  },
+  "openGraph": {
+    "title": "Base React Template",
+    "description": "Un template React moderne avec React Router v7, Tailwind CSS v4 et i18next",
+    "image": "/images/og-default.jpg",
+    "url": "https://example.com"
+  },
+  "twitter": {
+    "card": "summary_large_image",
+    "site": "@votrecompte",
+    "creator": "@votrecompte"
+  }
+}
