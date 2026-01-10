@@ -62,7 +62,7 @@ export async function authenticateUser(credentials: LoginCredentials): Promise<A
   }
 
   // Succès - retourner l'utilisateur sans le mot de passe
-  const { password: _, ...userWithoutPassword } = user;
+  const { password: _password, ...userWithoutPassword } = user;
 
   return {
     success: true,
@@ -78,7 +78,7 @@ export function getUserById(id: string | number): User | null {
   const user = usersData.users.find((u) => u.id === idString);
   if (!user) return null;
 
-  const { password: _, ...userWithoutPassword } = user;
+  const { password: _password, ...userWithoutPassword } = user;
   return userWithoutPassword as User;
 }
 

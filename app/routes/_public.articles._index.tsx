@@ -6,6 +6,7 @@ import type { Route } from './+types/_public.articles._index';
 import { getAllArticles } from '~/lib/article.server';
 import { getArticlesConfig } from '~/lib/articles-config.server';
 import { useTranslation } from 'react-i18next';
+import { CACHE_TIME } from '~/lib/constants';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -83,7 +84,7 @@ export default function ArticlesIndex() {
       if (formRef.current) {
         formRef.current.requestSubmit();
       }
-    }, 300); // Debounce de 300ms
+    }, CACHE_TIME.SEARCH_DEBOUNCE);
 
     return () => clearTimeout(timeoutId);
   }, [searchQuery]);

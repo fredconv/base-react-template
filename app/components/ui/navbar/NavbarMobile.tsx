@@ -50,7 +50,7 @@ export function NavbarMobile({ isAuthenticated, user }: NavbarMobileProps) {
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className='absolute top-full left-0 right-0 mt-0 bg-white dark:bg-gray-900 shadow-md border-t border-gray-200 dark:border-gray-700'>
+        <div className='absolute top-full left-0 right-0 mt-0 bg-white dark:bg-gray-900 shadow-lg border-t border-gray-200 dark:border-gray-700 z-50'>
           <div className='container mx-auto px-4 py-4'>
             <ul className='flex flex-col gap-4'>
               <li>

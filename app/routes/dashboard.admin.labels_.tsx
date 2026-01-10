@@ -8,7 +8,7 @@ import Navbar from '~/components/ui/Navbar';
 import type { Route } from './+types/dashboard.admin.labels';
 import { requireAdmin } from '~/lib/auth-admin.server';
 import { useMultiSelect } from '~/hooks/useMultiSelect';
-import { useState } from 'react';
+import { useLabelManagement } from '~/hooks/useLabelManagement';
 import { useTranslation } from 'react-i18next';
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -157,10 +157,8 @@ export default function AdminLabels() {
   const navigation = useNavigation();
   const isSubmitting = navigation.state === 'submitting';
 
-  const [isAddingLabel, setIsAddingLabel] = useState(false);
-  const [editingLabel, setEditingLabel] = useState<string | null>(null);
-  const [newLabel, setNewLabel] = useState('');
-  const [editLabel, setEditLabel] = useState('');
+  // Utilisation du hook personnalisé pour gérer l'état complexe des labels
+  const { state: labelState, actions: labelActions } = useLabelManagement();
 
   const {
     selectedItems: selectedLabels,
@@ -171,35 +169,24 @@ export default function AdminLabels() {
     selectedCount,
   } = useMultiSelect(labels, (label) => label);
 
-  const [deleteConfirmation, setDeleteConfirmation] = useState<{
-    label: string;
-    articlesCount: number;
-    articles: Array<{ slug: string; title: string }>;
-  } | null>(null);
-  const [deleteMultipleConfirmation, setDeleteMultipleConfirmation] = useState<{
-    labels: string[];
-    totalArticlesCount: number;
-    articlesMap: Record<string, Array<{ slug: string; title: string }>>;
-  } | null>(null);
-
   // Gérer le résultat du check-delete (simple)
-  if (actionData?.checkResult && actionData.checkResult.label && !deleteConfirmation) {
-    setDeleteConfirmation(actionData.checkResult);
+  if (actionData?.checkResult && actionData.checkResult.label && !labelState.deleteConfirmation) {
+    labelActions.showDeleteConfirmation(actionData.checkResult);
   }
 
   // Gérer le résultat du check-delete-multiple
-  if (actionData?.checkResult && actionData.checkResult.labels && !deleteMultipleConfirmation) {
-    setDeleteMultipleConfirmation(actionData.checkResult);
+  if (actionData?.checkResult && actionData.checkResult.labels && !labelState.deleteMultipleConfirmation) {
+    labelActions.showDeleteMultipleConfirmation(actionData.checkResult);
   }
 
   // Réinitialiser la confirmation après une suppression réussie (simple)
-  if (actionData?.success && actionData?.deletedLabel && deleteConfirmation) {
-    setDeleteConfirmation(null);
+  if (actionData?.success && actionData?.deletedLabel && labelState.deleteConfirmation) {
+    labelActions.hideDeleteConfirmation();
   }
 
   // Réinitialiser la confirmation après une suppression réussie (multiple)
-  if (actionData?.success && actionData?.deletedLabels && deleteMultipleConfirmation) {
-    setDeleteMultipleConfirmation(null);
+  if (actionData?.success && actionData?.deletedLabels && labelState.deleteMultipleConfirmation) {
+    labelActions.hideDeleteMultipleConfirmation();
     clearSelection();
   }
 
@@ -220,9 +207,9 @@ export default function AdminLabels() {
 
           {/* Bouton d'ajout */}
           <div className='mb-6 flex gap-3 items-center'>
-            {!isAddingLabel ? (
+            {!labelState.isAddingLabel ? (
               <button
-                onClick={() => setIsAddingLabel(true)}
+                onClick={labelActions.startAdding}
                 className='px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors flex items-center gap-2'>
                 <svg className='w-5 h-5' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
                   <path
@@ -236,14 +223,14 @@ export default function AdminLabels() {
               </button>
             ) : (
               <div className='bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 flex-1'>
-                <Form method='post' onSubmit={() => setIsAddingLabel(false)}>
+                <Form method='post' onSubmit={labelActions.cancelAdding}>
                   <input type='hidden' name='_action' value='add' />
                   <div className='flex gap-2'>
                     <input
                       type='text'
                       name='label'
-                      value={newLabel}
-                      onChange={(e) => setNewLabel(e.target.value)}
+                      value={labelState.newLabel}
+                      onChange={(e) => labelActions.setNewLabel(e.target.value)}
                       placeholder='Nom du nouveau label'
                       className='flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white'
                       required
@@ -257,10 +244,7 @@ export default function AdminLabels() {
                     </button>
                     <button
                       type='button'
-                      onClick={() => {
-                        setIsAddingLabel(false);
-                        setNewLabel('');
-                      }}
+                      onClick={labelActions.cancelAdding}
                       className='px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors'>
                       Annuler
                     </button>
@@ -307,16 +291,16 @@ export default function AdminLabels() {
             selectedCount={selectedCount}
             headerLabel='Label'
             renderItem={(label, isSelected) =>
-              editingLabel === label ? (
-                <Form method='post' onSubmit={() => setEditingLabel(null)} className='flex gap-2'>
+              labelState.editingLabel === label ? (
+                <Form method='post' onSubmit={labelActions.cancelEditing} className='flex gap-2'>
                   <input type='hidden' name='_action' value='update' />
                   <input type='hidden' name='oldLabel' value={label} />
                   <div className='w-4 mr-3'></div>
                   <input
                     type='text'
                     name='newLabel'
-                    value={editLabel}
-                    onChange={(e) => setEditLabel(e.target.value)}
+                    value={labelState.editLabel}
+                    onChange={(e) => labelActions.setEditLabel(e.target.value)}
                     className='flex-1 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white'
                     required
                     autoFocus
@@ -329,10 +313,7 @@ export default function AdminLabels() {
                   </button>
                   <button
                     type='button'
-                    onClick={() => {
-                      setEditingLabel(null);
-                      setEditLabel('');
-                    }}
+                    onClick={labelActions.cancelEditing}
                     className='px-3 py-1 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors text-sm'>
                     Annuler
                   </button>
@@ -357,10 +338,7 @@ export default function AdminLabels() {
                   </Link>
                   <div className='flex gap-2'>
                     <button
-                      onClick={() => {
-                        setEditingLabel(label);
-                        setEditLabel(label);
-                      }}
+                      onClick={() => labelActions.startEditing(label)}
                       className='p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors'
                       aria-label='Modifier'>
                       <svg
@@ -407,22 +385,22 @@ export default function AdminLabels() {
       </div>
 
       {/* Modal de confirmation de suppression */}
-      {deleteConfirmation && (
+      {labelState.deleteConfirmation && (
         <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4'>
           <div className='bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-6'>
             <h3 className='text-xl font-bold text-gray-900 dark:text-white mb-4'>
-              Supprimer le label "{deleteConfirmation.label}"
+              Supprimer le label "{labelState.deleteConfirmation.label}"
             </h3>
 
-            {deleteConfirmation.articlesCount > 0 ? (
+            {labelState.deleteConfirmation.articlesCount > 0 ? (
               <>
                 <div className='mb-4'>
                   <p className='text-gray-700 dark:text-gray-300 mb-2'>
-                    ⚠️ <strong>{deleteConfirmation.articlesCount}</strong> article
-                    {deleteConfirmation.articlesCount > 1 ? 's utilisent' : ' utilise'} ce label :
+                    ⚠️ <strong>{labelState.deleteConfirmation.articlesCount}</strong> article
+                    {labelState.deleteConfirmation.articlesCount > 1 ? 's utilisent' : ' utilise'} ce label :
                   </p>
                   <div className='max-h-48 overflow-y-auto bg-gray-50 dark:bg-gray-700/50 rounded p-3 space-y-1'>
-                    {deleteConfirmation.articles.map((article) => (
+                    {labelState.deleteConfirmation.articles.map((article) => (
                       <div key={article.slug} className='text-sm text-gray-600 dark:text-gray-400'>
                         • {article.title}
                       </div>
@@ -441,13 +419,13 @@ export default function AdminLabels() {
 
             <div className='flex gap-3 justify-end'>
               <button
-                onClick={() => setDeleteConfirmation(null)}
+                onClick={labelActions.hideDeleteConfirmation}
                 className='px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors'>
                 Annuler
               </button>
               <Form method='post'>
                 <input type='hidden' name='_action' value='confirm-delete' />
-                <input type='hidden' name='label' value={deleteConfirmation.label} />
+                <input type='hidden' name='label' value={labelState.deleteConfirmation.label} />
                 <button
                   type='submit'
                   disabled={isSubmitting}
@@ -461,18 +439,18 @@ export default function AdminLabels() {
       )}
 
       {/* Modal de confirmation de suppression multiple */}
-      {deleteMultipleConfirmation && (
+      {labelState.deleteMultipleConfirmation && (
         <div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4'>
           <div className='bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto'>
             <h3 className='text-xl font-bold text-gray-900 dark:text-white mb-4'>
-              Supprimer {deleteMultipleConfirmation.labels.length} label
-              {deleteMultipleConfirmation.labels.length > 1 ? 's' : ''}
+              Supprimer {labelState.deleteMultipleConfirmation.labels.length} label
+              {labelState.deleteMultipleConfirmation.labels.length > 1 ? 's' : ''}
             </h3>
 
             <div className='mb-4'>
               <p className='text-gray-700 dark:text-gray-300 mb-3'>Labels à supprimer :</p>
               <div className='flex flex-wrap gap-2 mb-4'>
-                {deleteMultipleConfirmation.labels.map((label) => (
+                {labelState.deleteMultipleConfirmation.labels.map((label) => (
                   <span
                     key={label}
                     className='px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 rounded-full text-sm font-medium'>
@@ -482,18 +460,18 @@ export default function AdminLabels() {
               </div>
             </div>
 
-            {deleteMultipleConfirmation.totalArticlesCount > 0 ? (
+            {labelState.deleteMultipleConfirmation.totalArticlesCount > 0 ? (
               <>
                 <div className='mb-4'>
                   <p className='text-gray-700 dark:text-gray-300 mb-2'>
-                    ⚠️ <strong>{deleteMultipleConfirmation.totalArticlesCount}</strong> article
-                    {deleteMultipleConfirmation.totalArticlesCount > 1
+                    ⚠️ <strong>{labelState.deleteMultipleConfirmation.totalArticlesCount}</strong> article
+                    {labelState.deleteMultipleConfirmation.totalArticlesCount > 1
                       ? 's sont impactés'
                       : ' est impacté'}{' '}
                     :
                   </p>
                   <div className='max-h-64 overflow-y-auto bg-gray-50 dark:bg-gray-700/50 rounded p-3 space-y-3'>
-                    {Object.entries(deleteMultipleConfirmation.articlesMap).map(
+                    {Object.entries(labelState.deleteMultipleConfirmation.articlesMap).map(
                       ([label, articles]) => (
                         <div key={label} className='space-y-1'>
                           <p className='text-sm font-semibold text-gray-700 dark:text-gray-300'>
@@ -523,13 +501,13 @@ export default function AdminLabels() {
 
             <div className='flex gap-3 justify-end'>
               <button
-                onClick={() => setDeleteMultipleConfirmation(null)}
+                onClick={labelActions.hideDeleteMultipleConfirmation}
                 className='px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors'>
                 Annuler
               </button>
               <Form method='post'>
                 <input type='hidden' name='_action' value='confirm-delete-multiple' />
-                {deleteMultipleConfirmation.labels.map((label) => (
+                {labelState.deleteMultipleConfirmation.labels.map((label) => (
                   <input key={label} type='hidden' name='labels' value={label} />
                 ))}
                 <button
