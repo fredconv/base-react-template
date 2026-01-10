@@ -1,0 +1,4 @@
+gerer les articles: CRUD aussi 
+pour cacher ou effacer les articles: sur une page du dashboard "tous les articles" un tableau avec par ligne : 
+l id de l arcile , le titre, les label, les 3 1ers tags. et en bout de ligne une icon "craton" qui permet de selectionner, cacher, effacer (le crud quoi) 
+pour creer un artcile ca sera via un formulaire. avec un formulaire qui une fois bien complétés ( les champs mandatory et optionnels si besoin), ira "creer" et "ecrire" le fichier md correspondant , ira aussi mettres les images qu on aura selectionner pour l article le "header", et les iamges dans les dossiers adequats" 

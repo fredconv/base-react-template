@@ -3,10 +3,11 @@ import './globals.css';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from 'react-router';
 import { defaultLanguage, initI18n } from '~/lib/i18n/config';
 
+import { ErrorBoundary } from '~/components/ErrorBoundary';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { Route } from './+types/root';
 import { getSiteConfig } from '~/lib/site-config.server';
-import { getUserById } from '~/lib/auth.server';
+import { getUserFromRequest } from '~/lib/auth.server';
 import { queryClient } from '~/lib/query-client';
 import { useAuthStore } from '~/store/authStore';
 import { useEffect } from 'react';
@@ -22,14 +23,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Initialiser i18n côté serveur
   initI18n(detectedLang);
 
-  // Récupérer l'utilisateur depuis le cookie
-  const cookieHeader = request.headers.get('Cookie');
-  const userId = cookieHeader
-    ?.split(';')
-    .find((c) => c.trim().startsWith('userId='))
-    ?.split('=')[1];
-
-  const user = userId ? getUserById(userId) : null;
+  // Récupérer l'utilisateur depuis le cookie (helper centralisé)
+  const user = getUserFromRequest(request);
 
   // Récupérer la configuration du site
   const siteConfig = getSiteConfig();
@@ -105,8 +100,10 @@ export default function Root() {
   }, [user, login]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <Outlet />
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

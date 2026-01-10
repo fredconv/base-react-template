@@ -1,4 +1,4 @@
-import { getUserById } from './auth.server';
+import { getUserFromRequest } from './auth.server';
 import { redirect } from 'react-router';
 
 /**
@@ -8,16 +8,13 @@ import { redirect } from 'react-router';
  * @returns L'utilisateur admin
  */
 export async function requireAdmin(request: Request) {
-  const cookie = request.headers.get('Cookie');
-  const userId = cookie?.match(/userId=(\d+)/)?.[1];
+  const user = getUserFromRequest(request);
 
-  if (!userId) {
+  if (!user) {
     throw redirect('/login');
   }
 
-  const user = getUserById(parseInt(userId));
-
-  if (!user || user.role !== 'admin') {
+  if (user.role !== 'admin') {
     throw new Response('Accès non autorisé', { status: 403 });
   }
 

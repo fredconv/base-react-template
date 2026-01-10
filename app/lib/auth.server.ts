@@ -13,6 +13,31 @@ interface AuthResponse {
 }
 
 /**
+ * Extrait l'ID utilisateur depuis le cookie de la requête
+ */
+export function getUserIdFromRequest(request: Request): string | null {
+  const cookieHeader = request.headers.get('Cookie');
+  if (!cookieHeader) return null;
+
+  const userId = cookieHeader
+    .split(';')
+    .find((c: string) => c.trim().startsWith('userId='))
+    ?.split('=')[1];
+
+  return userId || null;
+}
+
+/**
+ * Récupère l'utilisateur depuis la requête (via cookie)
+ */
+export function getUserFromRequest(request: Request): User | null {
+  const userId = getUserIdFromRequest(request);
+  if (!userId) return null;
+
+  return getUserById(userId);
+}
+
+/**
  * Authentifie un utilisateur (simulation)
  */
 export async function authenticateUser(credentials: LoginCredentials): Promise<AuthResponse> {

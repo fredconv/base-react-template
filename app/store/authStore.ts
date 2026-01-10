@@ -1,3 +1,5 @@
+import { createJSONStorage, persist } from 'zustand/middleware';
+
 import { create } from 'zustand';
 
 export type UserRole = 'admin' | 'user';
@@ -19,9 +21,26 @@ interface AuthState {
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  isAuthenticated: false,
-  user: null,
-  login: (user) => set({ isAuthenticated: true, user }),
-  logout: () => set({ isAuthenticated: false, user: null }),
-}));
+/**
+ * Store d'authentification avec persistance dans localStorage
+ * L'état est automatiquement sauvegardé et restauré entre les sessions
+ */
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      isAuthenticated: false,
+      user: null,
+      login: (user) => set({ isAuthenticated: true, user }),
+      logout: () => set({ isAuthenticated: false, user: null }),
+    }),
+    {
+      name: 'auth-storage', // Clé dans localStorage
+      storage: createJSONStorage(() => localStorage),
+      // Synchronisation entre onglets
+      partialize: (state) => ({
+        isAuthenticated: state.isAuthenticated,
+        user: state.user,
+      }),
+    }
+  )
+);

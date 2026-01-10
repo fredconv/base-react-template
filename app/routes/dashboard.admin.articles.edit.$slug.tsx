@@ -1,24 +1,12 @@
-import { redirect, useLoaderData } from 'react-router';
-
 import Navbar from '~/components/ui/Navbar';
 import type { Route } from './+types/dashboard.admin.articles.edit.$slug';
 import { getArticleBySlug } from '~/lib/article.server';
-import { getUserById } from '~/lib/auth.server';
-import { useTranslation } from 'react-i18next';
+import { requireAdmin } from '~/lib/auth-admin.server';
+import { useLoaderData } from 'react-router';
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  // Vérification de l'authentification et du rôle admin
-  const cookie = request.headers.get('Cookie');
-  const userId = cookie?.match(/userId=(\d+)/)?.[1];
-
-  if (!userId) {
-    return redirect('/login');
-  }
-
-  const user = getUserById(parseInt(userId));
-  if (!user || user.role !== 'admin') {
-    throw new Response('Accès non autorisé', { status: 403 });
-  }
+  // Vérification de l'authentification et du rôle admin (centralisé)
+  const user = await requireAdmin(request);
 
   const article = await getArticleBySlug(params.slug!);
 
@@ -38,7 +26,6 @@ export function meta({ data }: Route.MetaArgs) {
 
 export default function EditArticle() {
   const { article } = useLoaderData<typeof loader>();
-  const { t } = useTranslation();
 
   return (
     <div className='min-h-screen bg-gray-50 dark:bg-gray-900'>
